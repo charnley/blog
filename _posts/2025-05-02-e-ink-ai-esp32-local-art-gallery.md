@@ -107,7 +107,7 @@ graph LR
     end
 
     subgraph HA [Home Assistant / Raspberry Pi]
-      database@{ shape: db, label: "Image\n.sqlite" }
+      database@{ shape: db, label: ".sqlite" }
       canvasserver@{ shape: rounded, label: "Picture\nServer" }
       canvasserver --> database
     end
