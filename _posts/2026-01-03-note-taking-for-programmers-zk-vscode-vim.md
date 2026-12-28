@@ -16,6 +16,10 @@ This is not overkill.
 ![
 ]({{site.baseurl}}/assets/images/about_zk/zk_demo.gif)
 
+> Changelog:
+>
+> 2026-12-28: Updated how to setup zk for bare .git on Google Drive via WSL2 on Windows
+
 <!-- ## Context switching is productivity killer -->
 ## Context switching is your problem
 
@@ -136,7 +140,7 @@ Just use the VSCode terminal to search notes.
 ## How I use `zk` at work
 
 At work, I use `zk` as a searchable work log, meeting archive, and task tracker.
-My notes is are a folder full of Markdown files that I could be storing on OneDrive,
+My notes is are a folder full of Markdown files that I could be storing on OneDrive or Google Drive (depending on the company),
 but I still like to have the history tracking of my notes, so in the end I use Git to manage my notes, and using OneDrive as a `git --bare` server ([setup git bare server](https://git-scm.com/book/en/v2/Git-on-the-Server-Getting-Git-on-a-Server)) for backup.
 
 ```mermaid
@@ -161,8 +165,10 @@ In practice, this means
 
 Since I am at work, I don't mind the in-house licensed AI models reading my notes,
 I can copy-paste meeting transcripts, use Sonnet to convert them to Markdown, and find follow-ups.
-Obviously, I use [sst OpenCode](https://github.com/sst/opencode) for my agentic AI work, which works well with our company-licensed models,
+Obviously, I use [OpenCode](https://github.com/anomalyco/opencode) or [pi.dev](https://pi.dev/) for my agentic AI work, which works well with our company-licensed models,
 and fits my `tmux`-based workflow.
+
+I could be using GitHub/BitBucket/GitLab for `notes.git` at work, but, I don't like the idea that others have access to reading them as they are my notes.
 
 ## How I use `zk` privately
 
@@ -245,9 +251,58 @@ You can then compile `zk` by clone and `make`-ing it, with [go](https://go.dev).
     make build
     ln -s $HOME/opt/zk.git/zk $HOME/bin/zk
 
-#### Setup
+#### Setup zk git configuration
 
 With the executable installed, create a note folder `~/notes/` and `git init`.
+
+If you are using Google Drive via WSL2, then you need to be a bit creative. This is not an issue for OneDrive and WSL2.
+
+<details markdown="1">
+<summary><b>Setup zk for Google Drive on WSL2</b></summary>
+
+For Windows users who want to store their Zettelkasten notes in Google Drive while using WSL2, follow these steps to set up a bare git repository that syncs across Windows and WSL:
+
+```bash
+# Mount Google Drive in WSL2
+sudo mkdir -p /mnt/g
+sudo mount -t drvfs G: /mnt/g
+
+# Create symlink to Google Drive in your home directory
+ln -s "/mnt/g/My Drive/" ~/google_drive
+
+# Create a bare git repository in Google Drive
+mkdir -p ~/google_drive/notes.git
+cd ~/google_drive/notes.git
+git init --bare
+
+# Configure git to ignore file mode changes (important for cross-OS compatibility)
+git config core.fileMode false
+
+# In your notes directory, set up the git remote
+cd ~/notes
+git init
+git remote add origin ~/google_drive/notes.git/
+
+# Configure safe directories to avoid git warnings
+git config --add safe.directory ~/google_drive/notes.git
+git config --global --add safe.directory '~/google_drive/*'
+git config --global --add safe.directory '*'
+
+# Initial commit and push
+cd ~/notes
+git add .
+git commit -m "Initial commit"
+git push -u origin main
+```
+
+</details>
+
+This setup allows you to:
+- Access your notes from both Windows and WSL2
+- Store your notes in Google Drive/OneDrive for backup and sync
+- Use git for version control across both environments
+
+Note: You may need to adjust the drive letter (G:) to match your Windows Google Drive mount point.
 Inside the folder create a `.zk` for your configuration and templates.
 For me the setup is
 
