@@ -9,7 +9,14 @@ author: Jimmy & Peter
 ![]({{site.baseurl}}/assets/images/eink_art/photos/front_double_landscapes.jpg)
 
 We built an **e-ink picture frame** using an **ESP32** microprocessor that shows a new daily piece of artwork created by a **local AI diffusion model**.
-Each day brings a random and unique image to enjoy. Everything runs on our local network, keeping everything private and off the cloud. It’s simple to have dynamic, AI-generated art on your walls without compromising privacy. Plus, the whole setup fits into our Home Assistant smart home system, which handles the image server and keeps track of the ESP32s.
+Each day brings a random and unique image to enjoy.
+Everything runs on our local network, keeping everything private and off the cloud.
+It’s simple to have dynamic, AI-generated art on your walls without compromising privacy.
+Plus, the whole setup fits into our Home Assistant smart home system, which handles the image server and keeps track of the ESP32s.
+
+Project link: [https://github.com/charnley/eink-art-gallery](https://github.com/charnley/eink-art-gallery)
+
+> **Update:** The repository has evolved quite a bit since this post was written. See the [changelog on GitHub](https://github.com/charnley/eink-art-gallery#changelog-since-the-blog-post) for the latest setup, and watch for the inline **Update** / **Warning** notes below.
 
 ![
 The transition of e-ink screen, lasting around 3sec
@@ -22,6 +29,7 @@ The transition of e-ink screen, lasting around 3sec
 **Figure a:** Art gallery with 5 e-ink screen synced with the same AI model and prompt. **Figure b:** The back side of the setup with ESP32 and battery.
 
 ## Table of Contents
+
 - [Want to build your own?](#want-to-build-your-own-heres-how)
 - [Hardware Requirements](#hardware-requirements)
 - [Software/Service Overview](#softwareservice-overview)
@@ -41,6 +49,7 @@ The transition of e-ink screen, lasting around 3sec
 - [Thanks](#thanks)
 
 ### Want to build your own? Here’s how.
+
 If you’re aiming for wireless picture frames, the ESP32 chip is the way to go, though it does require some soldering.
 If you’d rather avoid the soldering, you can always use a Raspberry Pi Zero, leaving you with a cable coming out of your frame.
 
@@ -140,6 +149,7 @@ The workflow works like this:
 The services work seamlessly together and can be easily customized to fit personal needs.
 Good separation of concern makes it easier to debug.
 
+> **Update:** Never bothered building a web UI for the picture server, as managing frames, prompts, and schedules through a local [pi](https://github.com/badlogic/pi-mono) session with an API skill (included in the [GitHub repo](https://github.com/charnley/eink-art-gallery)) turned out to very smooth.
 
 ## Why and what E-ink?
 
@@ -226,6 +236,8 @@ Below are some styles that work well with a motif, such as "simplistic line art,
     wireframe
 
 </details>
+
+> **Update:** For image generation, using a local LLM to generate prompts from high-level themes instead of writing every prompt manually. See the [GitHub repo](https://github.com/charnley/eink-art-gallery) for the current setup.
 
 ### Hosting Image Generator Service on Windows
 
@@ -374,7 +386,11 @@ def set_atkinson_dither_array(img: np.ndarray):
 
 </details>
 
-> **NOTE:** If you're working with multiple colors, you can diffuse the error for each color channel. You can also extend error diffusion to handle multiple levels of gray, not just black and white. Examples can be found in the GitHub repo.
+> **NOTE:** If you're working with multiple colors, you can diffuse the error for each color channel.
+> You can also extend error diffusion to handle multiple levels of gray, not just black and white.
+>
+> **Update:** Atkinson dithering works really well for full-color e-ink displays too.
+> Without Atkinson, photos tend to come out looking very washed, also for colors.
 
 ## Displaying the image
 
@@ -432,6 +448,8 @@ Note, because you need to start the API every time the Raspberry Pi is booted, i
 
     @reboot /path/to/your_script.sh
 
+> **Update:** Use `systemd` instead of system `cron` (`@reboot`) to run the API on boot — it's much more reliable for restarts and logging. A `systemd` setup is included in the [GitHub repo](https://github.com/charnley/eink-art-gallery).
+
 
 ### Setting up ESPHome and ESP32 frame
 
@@ -464,6 +482,8 @@ To connect the ESP32 to the [E-Paper Driver HAT](https://www.waveshare.com/wiki/
 The configuration that worked for us with the FireBettle2 ESP32-E and FireBettle2 ESP32-S3 boards is as follows (as defined by the ESPHome substitutions in the YAML file). Keep in mind that GPIO pins often have multiple names. You'll need to consult the manufacturer's documentation to identify the physical GPIO pin on the ESP32. In this case, FireBettle provides detailed wikis, which are great resources for getting the pin mappings correct.
 
 The example below assumes you've set up an add-on/Docker service within Home Assistant. However, the URL can be anything accessible on your local network, as long as the payload is a PNG image with the correct resolution. For the 13.3" K model, the required resolution is 960x680 pixels.
+
+> **Warning:** The ESPHome config below is outdated. On-device SNTP time sync failed frequently in practice, so the [GitHub repo](https://github.com/charnley/eink-art-gallery) now uses a server-side cron schedule that simply returns the sleep duration in seconds. This is much more stable and lets you update schedules without re-flashing.
 
 <details markdown="1">
 <summary><b>GPIO Configuration for FireBettle2 ESP32-E</b></summary>
@@ -802,7 +822,11 @@ def battery_lifetime(
 
 </details>
 
-> **NOTE:** The battery you purchase will likely not arrive with the correct +/- configuration or JST connector size. Do not let the +/- ends touch each other when switching the cables unless you’re prepared to order a new battery.
+> **NOTE:** The battery you purchase will likely not arrive with the correct +/- configuration or JST connector size.
+> Do not let the +/- ends touch each other when switching the cables unless you’re prepared to order a new battery.
+
+> **Update:** In real-world use, the battery calculations above turned out to be way off.
+> The battery only lasts about **1.5 months** per charge.
 
 ## Mounting on the frame
 
@@ -847,9 +871,9 @@ Setup of synced prompts.
 Finishing this project was challenging, as there's always more to do.
 Eventually, we had to say, "Stop." But for the next version, we’re excited to explore several new ideas:
 
-- **Using the `ollama` models to generate prompts** for picture generation based on themes. For example, if we’re celebrating a birthday, the prompts could focus on party-themed art, birthday cakes, balloons, and other festive elements.
+- **Using the `ollama` models to generate prompts** for picture generation based on themes. For example, if we’re celebrating a birthday, the prompts could focus on party-themed art, birthday cakes, balloons, and other festive elements (Done, see repo).
 - **ESP32 and ZigBee-based live updates**, utilizing ZigBee for wake-on-demand, making the ESP32 push-friendly, while still having a cable-free setup and long battery life.
-- The new Waveshare 13.3-inch e-paper screen has a **higher resolution and supports full color**. This would be a fantastic upgrade, but it requires diving deeper into making ESPHome work with this new interface. [waveshare.com/product/displays/e-paper/epaper-1/13.3inch-e-paper-hat-plus-e.htm](https://www.waveshare.com/product/displays/e-paper/epaper-1/13.3inch-e-paper-hat-plus-e.htm).
+- The new Waveshare 13.3-inch e-paper screen has a **higher resolution and supports full color**. This would be a fantastic upgrade, but it requires diving deeper into making ESPHome work with this new interface. [waveshare.com/product/displays/e-paper/epaper-1/13.3inch-e-paper-hat-plus-e.htm](https://www.waveshare.com/product/displays/e-paper/epaper-1/13.3inch-e-paper-hat-plus-e.htm). (Done, works well on pi, not yet on esp32)
 - Using a webcam or pre-defined pictures to **generate images of guests visiting**, similar to the concept in InfiniteYou. [github.com/bytedance/InfiniteYou](https://github.com/bytedance/InfiniteYou).
 - Enhancing the system with **better `matplotlib` infographics** and local weather integration, for example, knowing when it’s snowing and integrating with Home Assistant to recommend when and where to go skiing.
 
