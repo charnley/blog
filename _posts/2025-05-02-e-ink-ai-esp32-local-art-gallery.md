@@ -9,7 +9,12 @@ author: Jimmy & Peter
 ![]({{site.baseurl}}/assets/images/eink_art/photos/front_double_landscapes.jpg)
 
 We built an **e-ink picture frame** using an **ESP32** microprocessor that shows a new daily piece of artwork created by a **local AI diffusion model**.
-Each day brings a random and unique image to enjoy. Everything runs on our local network, keeping everything private and off the cloud. It’s simple to have dynamic, AI-generated art on your walls without compromising privacy. Plus, the whole setup fits into our Home Assistant smart home system, which handles the image server and keeps track of the ESP32s.
+Each day brings a random and unique image to enjoy.
+Everything runs on our local network, keeping everything private and off the cloud.
+It’s simple to have dynamic, AI-generated art on your walls without compromising privacy.
+Plus, the whole setup fits into our Home Assistant smart home system, which handles the image server and keeps track of the ESP32s.
+
+Project link: [https://github.com/charnley/eink-art-gallery](https://github.com/charnley/eink-art-gallery)
 
 ![
 The transition of e-ink screen, lasting around 3sec
@@ -22,6 +27,7 @@ The transition of e-ink screen, lasting around 3sec
 **Figure a:** Art gallery with 5 e-ink screen synced with the same AI model and prompt. **Figure b:** The back side of the setup with ESP32 and battery.
 
 ## Table of Contents
+
 - [Want to build your own?](#want-to-build-your-own-heres-how)
 - [Hardware Requirements](#hardware-requirements)
 - [Software/Service Overview](#softwareservice-overview)
@@ -41,6 +47,7 @@ The transition of e-ink screen, lasting around 3sec
 - [Thanks](#thanks)
 
 ### Want to build your own? Here’s how.
+
 If you’re aiming for wireless picture frames, the ESP32 chip is the way to go, though it does require some soldering.
 If you’d rather avoid the soldering, you can always use a Raspberry Pi Zero, leaving you with a cable coming out of your frame.
 
